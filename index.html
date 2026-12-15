@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mỗi Ngày Một Lời Bác Dạy</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tải Google Fonts: Playfair Display (Serif trang trọng) & Be Vietnam Pro (Sans-serif hiện đại, dễ đọc) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        paper: '#F7F1E5',
+                        paperDark: '#EDE2CE',
+                        vermilion: '#9E2A2B',
+                        vermilionDark: '#781D1E',
+                        bronze: '#C59B27',
+                        bronzeLight: '#E5C158',
+                        ink: '#2B2118',
+                        inkLight: '#5C4D3C'
+                    },
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'serif'],
+                        sans: ['"Be Vietnam Pro"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Nền giấy dó cổ điển với vân nhẹ */
+        body {
+            background-color: #F7F1E5;
+            background-image: 
+                radial-gradient(rgba(197, 155, 39, 0.08) 1px, transparent 0),
+                radial-gradient(rgba(158, 42, 43, 0.04) 1px, transparent 0);
+            background-size: 32px 32px;
+            background-position: 0 0, 16px 16px;
+            color: #2B2118;
+            overflow-x: hidden;
+        }
+
+        /* Hiệu ứng viền khung cổ điển */
+        .vintage-border {
+            box-shadow: 
+                0 10px 30px -5px rgba(43, 33, 24, 0.15),
+                0 0 0 1px rgba(197, 155, 39, 0.4),
+                inset 0 0 0 4px #F7F1E5,
+                inset 0 0 0 5px rgba(197, 155, 39, 0.5);
+        }
+
+        /* Cấu trúc 3D lật thẻ */
+        .perspective-container {
+            perspective: 1400px;
+        }
+
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.85s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform-style: preserve-3d;
+        }
+
+        .card-inner.is-flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 1rem;
+        }
+
+        .card-front {
+            background: linear-gradient(145deg, #8B1E20 0%, #5E1112 100%);
+            border: 2px solid #C59B27;
+            box-shadow: 0 20px 40px -10px rgba(94, 17, 18, 0.45);
+        }
+
+        .card-back {
+            background-color: #FCF9F2;
+            transform: rotateY(180deg);
+            border: 2px solid #C59B27;
+        }
+
+        /* Hiệu ứng xoay chậm cho họa tiết trống đồng */
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .animate-spin-slow {
+            animation: spinSlow 60s linear infinite;
+        }
+
+        /* Hiệu ứng ánh sáng tỏa nhẹ quanh thẻ úp */
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 25px rgba(197, 155, 39, 0.25), 0 20px 35px -10px rgba(94, 17, 18, 0.4); }
+            50% { box-shadow: 0 0 45px rgba(197, 155, 39, 0.55), 0 20px 35px -10px rgba(94, 17, 18, 0.5); }
+        }
+        .card-glow {
+            animation: pulseGlow 3.5s ease-in-out infinite;
+        }
+
+        /* Hiệu ứng hạt ánh sáng / cánh sen bay lên */
+        .particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 50;
+            animation: floatUp ease-out forwards;
+        }
+
+        @keyframes floatUp {
+            0% {
+                opacity: 1;
+                transform: translate(0, 0) scale(0.5) rotate(0deg);
+            }
+            70% {
+                opacity: 0.9;
+            }
+            100% {
+                opacity: 0;
+                transform: translate(var(--tx), var(--ty)) scale(1.2) rotate(var(--rot));
+            }
+        }
+
+        /* Tùy chỉnh thanh cuộn cho nội dung thẻ dài trên màn hình nhỏ */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 5px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(197, 155, 39, 0.1);
+            border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(197, 155, 39, 0.4);
+            border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: rgba(158, 42, 43, 0.6);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between font-sans antialiased selection:bg-vermilion selection:text-paper">
+
+    <!-- Thanh điều hướng trên cùng -->
+    <header class="w-full max-w-5xl mx-auto px-4 pt-5 pb-2 flex items-center justify-between z-20">
+        <div class="flex items-center gap-3 cursor-pointer" onclick="resetToDeck()">
+            <!-- Biểu tượng Hoa Sen cách điệu -->
+            <div class="w-10 h-10 rounded-full bg-vermilion flex items-center justify-center border border-bronze shadow-md">
+                <svg class="w-6 h-6 text-bronzeLight" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 3C10.5 6 9 8.5 9 11C9 12.66 10.34 14 12 14C13.66 14 15 12.66 15 11C15 8.5 13.5 6 12 3ZM7.5 7.5C5.5 9.5 4.5 11.5 5 13.5C5.5 15 7.2 15.8 8.8 15.2C8.3 14 8 12.5 8 11C8 9.8 8.2 8.6 8.5 7.5H7.5ZM16.5 7.5H15.5C15.8 8.6 16 9.8 16 11C16 12.5 15.7 14 15.2 15.2C16.8 15.8 18.5 15 19 13.5C19.5 11.5 18.5 9.5 16.5 7.5ZM4 14.5C2.5 15.5 2 17 2.8 18.2C3.8 19.5 6.5 19.5 9.5 18.5C8 17.5 6.5 16 5.5 14.5H4ZM20 14.5H18.5C17.5 16 16 17.5 14.5 18.5C17.5 19.5 20.2 19.5 21.2 18.2C22 17 21.5 15.5 20 14.5ZM12 15.5C10.2 15.5 8.5 16.5 7.5 18C9.2 19.2 10.8 20 12 20C13.2 20 14.8 19.2 16.5 18C15.5 16.5 13.8 15.5 12 15.5Z"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="font-serif font-bold text-lg sm:text-xl text-vermilion tracking-wide leading-tight">Lời Bác Dạy</h1>
+                <p class="text-xs text-inkLight hidden sm:block">Soi sáng hành trình tuổi trẻ mỗi ngày</p>
+            </div>
+        </div>
+
+        <!-- Nút mở Sổ tay của tôi -->
+        <button onclick="toggleNotebookModal(true)" class="group relative flex items-center gap-2 px-4 py-2.5 rounded-full bg-paperDark/90 hover:bg-vermilion text-ink hover:text-paper border border-bronze/50 transition-all duration-300 shadow-sm">
+            <svg class="w-4 h-4 text-vermilion group-hover:text-bronzeLight transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+            </svg>
+            <span class="text-sm font-medium">Sổ tay của tôi</span>
+            <span id="saved-count-badge" class="inline-flex items-center justify-center px-2 py-0.5 text-xs font-bold leading-none text-paper bg-vermilion group-hover:bg-bronze group-hover:text-ink rounded-full transition-colors">0</span>
+        </button>
+    </header>
+
+    <!-- Khu vực trung tâm chính -->
+    <main class="flex-1 flex flex-col items-center justify-center px-4 py-4 sm:py-6 relative">
+        
+        <!-- Tiêu đề chào mừng (ẩn bớt khi đã lật thẻ trên mobile để tối ưu không gian) -->
+        <div id="intro-header" class="text-center max-w-xl mx-auto mb-5 sm:mb-7 transition-all duration-500">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-bronze/15 border border-bronze/30 text-vermilion text-xs font-semibold tracking-wider uppercase mb-2">
+                <span>✦</span> <span id="current-date-text">Hôm nay</span> <span>✦</span>
+            </div>
+            <h2 class="font-serif text-2xl sm:text-3xl md:text-4xl font-bold text-ink leading-snug">
+                Mỗi Ngày Một Lời Bác Dạy
+            </h2>
+            <p class="text-sm sm:text-base text-inkLight mt-1.5">
+                Tĩnh tâm, chạm vào lá thẻ bên dưới để đón nhận lời chỉ dẫn sâu sắc từ Người cho ngày hôm nay.
+            </p>
+        </div>
+
+        <!-- Khung chứa thẻ bài 3D -->
+        <div class="perspective-container w-full max-w-[360px] sm:max-w-[420px] h-[490px] sm:h-[530px] relative mx-auto my-1">
+            <!-- Hiệu ứng lớp bài xếp chồng phía sau tạo cảm giác bộ bài -->
+            <div id="deck-stack-1" class="absolute inset-0 rounded-2xl bg-vermilionDark/40 border border-bronze/30 transform rotate-3 translate-x-2 translate-y-1 transition-all duration-500 pointer-events-none"></div>
+            <div id="deck-stack-2" class="absolute inset-0 rounded-2xl bg-vermilionDark/60 border border-bronze/40 transform -rotate-2 -translate-x-1.5 translate-y-1 transition-all duration-500 pointer-events-none"></div>
+
+            <!-- Thẻ chính có thể lật -->
+            <div id="tarot-card" class="card-inner cursor-pointer" onclick="handleCardClick()">
+                
+                <!-- MẶT ÚP CỦA THẺ (Lưng bài họa tiết Trống Đồng & Hoa Sen) -->
+                <div class="card-face card-front card-glow flex flex-col items-center justify-between p-6 text-center select-none overflow-hidden">
+                    <!-- Viền trang trí góc -->
+                    <div class="w-full h-full border border-bronze/50 rounded-xl p-4 flex flex-col items-center justify-between relative">
+                        
+                        <!-- Họa tiết trống đồng xoay mờ ở nền -->
+                        <svg class="absolute w-72 h-72 text-bronze/15 animate-spin-slow pointer-events-none" viewBox="0 0 200 200" fill="none" stroke="currentColor">
+                            <circle cx="100" cy="100" r="90" stroke-width="1.5" stroke-dasharray="4 4"/>
+                            <circle cx="100" cy="100" r="72" stroke-width="1"/>
+                            <circle cx="100" cy="100" r="54" stroke-width="2" stroke-dasharray="8 4"/>
+                            <circle cx="100" cy="100" r="35" stroke-width="1"/>
+                            <!-- Ngôi sao 12 cánh cách điệu -->
+                            <polygon points="100,15 108,75 165,45 120,90 185,100 120,110 165,155 108,125 100,185 92,125 35,155 80,110 15,100 80,90 35,45 92,75" stroke-width="1" fill="rgba(197,155,39,0.05)"/>
+                        </svg>
+
+                        <!-- Phần trên lưng thẻ -->
+                        <div class="z-10 pt-2">
+                            <span class="text-bronzeLight/80 text-xs tracking-[0.25em] uppercase font-medium">Tư Tưởng Hồ Chí Minh</span>
+                            <div class="w-16 h-[1px] bg-gradient-to-r from-transparent via-bronzeLight to-transparent mx-auto mt-2"></div>
+                        </div>
+
+                        <!-- Biểu tượng trung tâm lưng thẻ -->
+                        <div class="z-10 my-auto flex flex-col items-center">
+                            <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-full border-2 border-bronzeLight/70 bg-vermilionDark/80 flex items-center justify-center shadow-inner relative">
+                                <div class="absolute inset-1.5 rounded-full border border-dashed border-bronzeLight/50"></div>
+                                <!-- Hoa sen vàng đồng tinh xảo -->
+                                <svg class="w-14 h-14 sm:w-16 sm:h-16 text-bronzeLight drop-shadow" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M12 3C10.5 6 9 8.5 9 11C9 12.66 10.34 14 12 14C13.66 14 15 12.66 15 11C15 8.5 13.5 6 12 3ZM7.5 7.5C5.5 9.5 4.5 11.5 5 13.5C5.5 15 7.2 15.8 8.8 15.2C8.3 14 8 12.5 8 11C8 9.8 8.2 8.6 8.5 7.5H7.5ZM16.5 7.5H15.5C15.8 8.6 16 9.8 16 11C16 12.5 15.7 14 15.2 15.2C16.8 15.8 18.5 15 19 13.5C19.5 11.5 18.5 9.5 16.5 7.5ZM4 14.5C2.5 15.5 2 17 2.8 18.2C3.8 19.5 6.5 19.5 9.5 18.5C8 17.5 6.5 16 5.5 14.5H4ZM20 14.5H18.5C17.5 16 16 17.5 14.5 18.5C17.5 19.5 20.2 19.5 21.2 18.2C22 17 21.5 15.5 20 14.5ZM12 15.5C10.2 15.5 8.5 16.5 7.5 18C9.2 19.2 10.8 20 12 20C13.2 20 14.8 19.2 16.5 18C15.5 16.5 13.8 15.5 12 15.5Z"/>
+                                </svg>
+                            </div>
+                            <p class="mt-5 font-serif italic text-lg sm:text-xl text-paper/95 tracking-wide">
+                                "Vì lợi ích mười năm trồng cây<br>Vì lợi ích trăm năm trồng người"
+                            </p>
+                        </div>
+
+                        <!-- Lời nhắc chạm phía dưới -->
+                        <div class="z-10 pb-2">
+                            <span class="inline-flex items-center gap-1.5 text-xs sm:text-sm text-bronzeLight font-medium animate-pulse">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122"></path>
+                                </svg>
+                                Chạm vào thẻ để khai mở
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MẶT NGỬA CỦA THẺ (Hiển thị lời Bác dạy) -->
+                <div class="card-face card-back vintage-border p-5 sm:p-6 flex flex-col justify-between text-ink cursor-default" onclick="event.stopPropagation()">
+                    
+                    <!-- Header của lá bài: Số thứ tự & Chủ đề -->
+                    <div class="flex items-center justify-between border-b border-bronze/30 pb-3">
+                        <span id="card-number" class="font-serif text-xs sm:text-sm font-bold text-bronze tracking-widest uppercase">Lá số #01</span>
+                        <span id="card-topic" class="px-3 py-1 rounded-full bg-vermilion/10 text-vermilion border border-vermilion/25 text-xs font-bold tracking-wide uppercase">
+                            Học tập
+                        </span>
+                    </div>
+
+                    <!-- Nội dung chính (cuộn mượt nếu câu trích dẫn dài) -->
+                    <div class="my-auto py-3 overflow-y-auto custom-scrollbar flex flex-col justify-center">
+                        <!-- Dấu ngoặc kép trang trí -->
+                        <div class="text-center mb-1">
+                            <span class="font-serif text-4xl leading-none text-bronze/60 select-none">“</span>
+                        </div>
+                        
+                        <!-- Lời dạy nguyên văn -->
+                        <blockquote id="card-quote" class="font-serif text-lg sm:text-xl font-bold text-ink text-center leading-relaxed px-1">
+                            Học để làm việc, làm người, làm cán bộ. Học để phụng sự đoàn thể, giai cấp và nhân dân, Tổ quốc và nhân loại.
+                        </blockquote>
+
+                        <!-- Nguồn / Hoàn cảnh trích dẫn -->
+                        <p id="card-source" class="text-xs sm:text-sm italic text-vermilion text-center mt-3 font-medium">
+                            — Trích lời dạy của Chủ tịch Hồ Chí Minh tại Trường Nguyễn Ái Quốc (1949)
+                        </p>
+
+                        <!-- Đường phân cách hoa văn -->
+                        <div class="flex items-center justify-center gap-2 my-3.5">
+                            <div class="h-[1px] w-12 bg-bronze/40"></div>
+                            <span class="text-bronze text-xs">❖</span>
+                            <div class="h-[1px] w-12 bg-bronze/40"></div>
+                        </div>
+
+                        <!-- Gợi ý áp dụng thực tế cho người trẻ -->
+                        <div class="bg-paperDark/75 rounded-xl p-3.5 border border-bronze/30 text-left">
+                            <div class="flex items-center gap-1.5 text-xs font-bold text-vermilion uppercase tracking-wider mb-1">
+                                <svg class="w-4 h-4 text-bronze" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M11 3a1 1 0 10-2 0v1a1 1 0 102 0V3zM15.657 5.757a1 1 0 00-1.414-1.414l-.707.707a1 1 0 001.414 1.414l.707-.707zM18 10a1 1 0 01-1 1h-1a1 1 0 110-2h1a1 1 0 011 1zM5.05 6.464A1 1 0 106.464 5.05l-.707-.707a1 1 0 00-1.414 1.414l.707.707zM5 10a1 1 0 01-1 1H3a1 1 0 110-2h1a1 1 0 011 1zM8 16v-1h4v1a2 2 0 11-4 0zM12 14c.015-.34.208-.646.477-.859a4 4 0 10-4.954 0c.27.213.462.519.476.859h4.002z"/>
+                                </svg>
+                                <span>Gợi ý áp dụng hôm nay</span>
+                            </div>
+                            <p id="card-action" class="text-xs sm:text-sm text-ink leading-relaxed">
+                                Trước khi bắt đầu buổi học hay công việc hôm nay, hãy dành 2 phút tự hỏi: Kiến thức này sẽ giúp ích gì cho bản thân và cộng đồng xung quanh mình?
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Các nút thao tác dưới chân thẻ -->
+                    <div class="pt-3 border-t border-bronze/30 grid grid-cols-3 gap-2">
+                        <button onclick="drawAnotherCard()" class="flex flex-col sm:flex-row items-center justify-center gap-1 py-2 px-2 rounded-lg bg-paperDark hover:bg-bronze/25 text-ink text-xs font-semibold transition-colors border border-bronze/30" title="Rút một lá thẻ khác">
+                            <svg class="w-4 h-4 text-vermilion" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                            </svg>
+                            <span>Rút khác</span>
+                        </button>
+
+                        <button id="btn-save-card" onclick="toggleSaveCurrentCard()" class="flex flex-col sm:flex-row items-center justify-center gap-1 py-2 px-2 rounded-lg bg-vermilion hover:bg-vermilionDark text-paper text-xs font-semibold transition-colors shadow-sm" title="Lưu lời dạy này vào sổ tay">
+                            <svg id="save-icon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path>
+                            </svg>
+                            <span id="save-btn-text">Lưu thẻ</span>
+                        </button>
+
+                        <button onclick="copyCurrentQuote()" class="flex flex-col sm:flex-row items-center justify-center gap-1 py-2 px-2 rounded-lg bg-paperDark hover:bg-bronze/25 text-ink text-xs font-semibold transition-colors border border-bronze/30" title="Sao chép lời dạy">
+                            <svg class="w-4 h-4 text-vermilion" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
+                            </svg>
+                            <span>Sao chép</span>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Nút hành động chính bên dưới bộ bài (hiển thị khi chưa lật thẻ) -->
+        <div id="draw-cta-container" class="mt-7 z-20 transition-all duration-300">
+            <button onclick="drawTodayCard()" class="group relative inline-flex items-center gap-3 px-8 py-3.5 rounded-full bg-vermilion hover:bg-vermilionDark text-paper font-semibold text-base shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200 border border-bronzeLight/60">
+                <span>Rút thẻ hôm nay</span>
+                <svg class="w-5 h-5 text-bronzeLight group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                </svg>
+            </button>
+        </div>
+
+    </main>
+
+    <!-- Chân trang -->
+    <footer class="w-full text-center py-3 px-4 text-xs text-inkLight/80">
+        <p>Học tập và làm theo tư tưởng, đạo đức, phong cách Hồ Chí Minh</p>
+    </footer>
+
+    <!-- MODAL / NGĂN KÉO SỔ TAY CỦA TÔI -->
+    <div id="notebook-modal" class="fixed inset-0 z-50 hidden">
+        <!-- Lớp nền mờ -->
+        <div class="absolute inset-0 bg-ink/60 backdrop-blur-xs transition-opacity" onclick="toggleNotebookModal(false)"></div>
+        
+        <!-- Nội dung ngăn kéo trượt từ bên phải -->
+        <div class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-paper shadow-2xl border-l-2 border-bronze flex flex-col transform transition-transform duration-300 translate-x-full" id="notebook-drawer">
+            <!-- Header Sổ tay -->
+            <div class="p-5 bg-vermilion text-paper flex items-center justify-between border-b-2 border-bronze">
+                <div class="flex items-center gap-2.5">
+                    <svg class="w-6 h-6 text-bronzeLight" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                    </svg>
+                    <div>
+                        <h3 class="font-serif font-bold text-lg text-paper">Sổ Tay Lời Bác Dạy</h3>
+                        <p class="text-xs text-paper/80">Những lời dạy tâm đắc bạn đã lưu giữ</p>
+                    </div>
+                </div>
+                <button onclick="toggleNotebookModal(false)" class="p-2 rounded-full hover:bg-vermilionDark text-paper/90 hover:text-white transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Danh sách thẻ đã lưu -->
+            <div id="saved-cards-list" class="flex-1 overflow-y-auto p-4 space-y-4 custom-scrollbar">
+                <!-- Nội dung được render bằng JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- THÔNG BÁO TOAST -->
+    <div id="toast-container" class="fixed bottom-5 left-1/2 transform -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 opacity-0 translate-y-4">
+        <div class="bg-ink text-paper px-5 py-3 rounded-full shadow-xl border border-bronze/60 flex items-center gap-2.5 text-sm font-medium">
+            <span class="text-bronzeLight">✦</span>
+            <span id="toast-message">Đã sao chép lời dạy!</span>
+        </div>
+    </div>
+
+    <!-- DỮ LIỆU & LOGIC JAVASCRIPT -->
+    <script>
+        // Kho dữ liệu 18 lời dạy nổi tiếng, chuẩn xác của Chủ tịch Hồ Chí Minh
+        const quotesData = [
+            {
+                id: 1,
+                topic: "Học tập",
+                quote: "Học để làm việc, làm người, làm cán bộ. Học để phụng sự đoàn thể, giai cấp và nhân dân, Tổ quốc và nhân loại.",
+                source: "Trích lời dạy tại Trường Nguyễn Ái Quốc (Tháng 9/1949)",
+                action: "Trước khi bắt đầu giờ học hoặc công việc hôm nay, hãy xác định rõ mục tiêu: Kiến thức này sẽ giúp ích gì cho bản thân và cộng đồng xung quanh mình?"
+            },
+            {
+                id: 2,
+                topic: "Ý chí & Nghị lực",
+                quote: "Không có việc gì khó, chỉ sợ lòng không bền, đào núi và lấp biển, quyết chí ắt làm nên.",
+                source: "Thơ tặng Thanh niên xung phong tại Liên khu Việt Bắc (1950)",
+                action: "Chọn một nhiệm vụ khó nhất mà bạn đang trì hoãn và cam kết dành ít nhất 25 phút tập trung giải quyết ngay hôm nay."
+            },
+            {
+                id: 3,
+                topic: "Tự học suốt đời",
+                quote: "Học hỏi là một việc phải tiếp tục suốt đời. Suốt đời phải gắn liền lý luận với công tác thực tế. Không ai có thể tự cho mình đã biết đủ rồi, biết hết rồi.",
+                source: "Trích bài viết 'Nâng cao đạo đức cách mạng, quét sạch chủ nghĩa cá nhân' (1969)",
+                action: "Dành 15 phút cuối ngày để đọc một trang sách mới hoặc tìm hiểu một kỹ năng chuyên môn mà bạn chưa từng biết."
+            },
+            {
+                id: 4,
+                topic: "Rèn luyện sức khỏe",
+                quote: "Giữ gìn dân chủ, xây dựng nước nhà, gây đời sống mới, việc gì cũng cần có sức khỏe mới làm thành công. Mỗi một người dân yếu ớt, tức là cả nước yếu ớt, mỗi một người dân mạnh khỏe tức là cả nước mạnh khỏe.",
+                source: "Lời kêu gọi toàn dân tập thể dục (Báo Cứu Quốc, 27/3/1946)",
+                action: "Rời khỏi màn hình máy tính/điện thoại và dành 20 phút đi bộ, chạy bộ hoặc tập vài động tác thể dục giãn cơ ngay trong ngày."
+            },
+            {
+                id: 5,
+                topic: "Khiêm tốn",
+                quote: "Lênin dạy chúng ta: 'Học, học nữa, học mãi'. Người cách mạng phải học suốt đời, học lý luận, học quần chúng, học thực tế. Người không học thì như đi ban đêm không có đèn, không có gậy, dễ vấp ngã.",
+                source: "Trích bài nói chuyện với cán bộ, đảng viên (1957)",
+                action: "Trong các cuộc thảo luận hôm nay, hãy lắng nghe nhiều hơn nói và học hỏi ít nhất một điểm hay từ bạn bè hoặc đồng nghiệp."
+            },
+            {
+                id: 6,
+                topic: "Tiết kiệm & Chống lãng phí",
+                quote: "Tiết kiệm không phải là bủn xỉn. Khi không nên tiêu xài thì một đồng xu cũng không nên tiêu. Khi có việc đáng làm, việc ích lợi cho đồng bào, cho Tổ quốc, thì dù bao nhiêu công, tốn bao nhiêu của cũng vui lòng.",
+                source: "Trích tác phẩm 'Cần Kiệm Liêm Chính' (1949)",
+                action: "Rà soát lại cách chi tiêu và sử dụng thời gian trong ngày: Cắt giảm một khoản chi chưa thực sự cần thiết hoặc 30 phút lướt mạng vô bổ."
+            },
+            {
+                id: 7,
+                topic: "Đoàn kết",
+                quote: "Đoàn kết, đoàn kết, đại đoàn kết. Thành công, thành công, đại thành công.",
+                source: "Bài nói chuyện tại Đại hội đại biểu Mặt trận Tổ quốc Việt Nam lần thứ II (1961)",
+                action: "Chủ động gửi một lời hỏi thăm, hỗ trợ một thành viên trong nhóm học tập hoặc đồng nghiệp đang gặp khó khăn."
+            },
+            {
+                id: 8,
+                topic: "Thanh niên & Tiên phong",
+                quote: "Đâu cần thanh niên có, việc gì khó có thanh niên.",
+                source: "Lời căn dặn Đại hội Thanh niên tích cực lao động xã hội chủ nghĩa (1960)",
+                action: "Xung phong nhận một phần việc chung của lớp, của nhóm hoặc giúp đỡ gia đình việc nhà mà không chờ ai nhắc nhở."
+            },
+            {
+                id: 9,
+                topic: "Tự phê bình & Sửa mình",
+                quote: "Mỗi ngày cố làm một việc có lợi cho nước (lợi cho nước tức là lợi cho mình), dù là việc nhỏ, thì một năm ta làm được 365 việc. Nhiều lợi nhỏ cộng thành lợi to.",
+                source: "Trích báo Nhân Dân, bút danh C.B (1955)",
+                action: "Thực hiện một hành động tử tế nhỏ ngay hôm nay: Nhường ghế, phân loại rác, tiết kiệm điện nước hoặc giúp đỡ người xung quanh."
+            },
+            {
+                id: 10,
+                topic: "Đức và Tài",
+                quote: "Có tài mà không có đức là người vô dụng. Có đức mà không có tài thì làm việc gì cũng khó.",
+                source: "Bài nói chuyện tại Trường Đại học Nhân dân Việt Nam (1955)",
+                action: "Song song với việc trau dồi kiến thức chuyên môn, hãy giữ chữ tín và sự trung thực tuyệt đối trong từng lời hứa nhỏ hôm nay."
+            },
+            {
+                id: 11,
+                topic: "Quý trọng thời gian",
+                quote: "Thì giờ quý báu hơn vàng bạc. Vàng bạc mất đi còn có thể làm ra được, chứ thì giờ đã qua đi thì không bao giờ lấy lại được.",
+                source: "Trích lời căn dặn cán bộ về tác phong làm việc đúng giờ",
+                action: "Đến sớm hơn 5 phút cho mọi cuộc hẹn hoặc lớp học hôm nay và lập danh sách 3 việc ưu tiên nhất cần hoàn thành trước khi ngủ."
+            },
+            {
+                id: 12,
+                topic: "Yêu thương con người",
+                quote: "Hiểu chủ nghĩa Mác - Lênin là phải sống với nhau có tình có nghĩa. Nếu thuộc bao nhiêu sách mà sống không có tình có nghĩa thì sao gọi là hiểu chủ nghĩa Mác - Lênin được.",
+                source: "Lời căn dặn của Bác về đạo đức cách mạng (1968)",
+                action: "Gọi điện về hỏi thăm bố mẹ, ông bà hoặc nói lời cảm ơn chân thành tới một người đã giúp đỡ bạn gần đây."
+            },
+            {
+                id: 13,
+                topic: "Tinh thần lạc quan",
+                quote: "Gạo đem vào giã bao đau đớn / Gạo giã xong rồi trắng tựa bông / Sống ở trên đời người cũng vậy / Gian nan rèn luyện mới thành công.",
+                source: "Bài thơ 'Nghe tiếng giã gạo' – Tập thơ 'Nhật ký trong tù' (1942–1943)",
+                action: "Nếu hôm nay bạn đang gặp áp lực thi cử hay công việc, hãy hít thở sâu và xem thử thách này như bước 'giã gạo' để rèn bản lĩnh trưởng thành."
+            },
+            {
+                id: 14,
+                topic: "Nói đi đôi với làm",
+                quote: "Một tấm gương sống còn có giá trị hơn một trăm bài diễn văn tuyên truyền.",
+                source: "Trích tác phẩm 'Đường Kách mệnh' (1927)",
+                action: "Thay vì chỉ đặt mục tiêu bằng lời nói, hãy âm thầm bắt tay vào hành động cụ thể để người khác nhìn thấy qua kết quả thực tế."
+            },
+            {
+                id: 15,
+                topic: "Giữ gìn tiếng Việt",
+                quote: "Tiếng nói là thứ của cải vô cùng lâu đời và vô cùng quý báu của dân tộc. Chúng ta phải giữ gìn nó, quý trọng nó, làm cho nó phổ biến ngày càng rộng khắp.",
+                source: "Bài nói chuyện tại Đại hội lần thứ III Hội Nhà báo Việt Nam (1962)",
+                action: "Khi viết tin nhắn, email hay bài đăng mạng xã hội hôm nay, hãy chú ý viết đúng chính tả, diễn đạt trong sáng, lịch sự và giàu văn hóa."
+            },
+            {
+                id: 16,
+                topic: "Khát vọng cống hiến",
+                quote: "Non sông Việt Nam có trở nên tươi đẹp hay không, dân tộc Việt Nam có bước tới đài vinh quang để sánh vai với các cường quốc năm châu được hay không, chính là nhờ một phần lớn ở công học tập của các em.",
+                source: "Thư gửi các học sinh nhân ngày khai trường đầu tiên của nước Việt Nam Dân chủ Cộng hòa (9/1945)",
+                action: "Hãy tự hào về trách nhiệm của thế hệ trẻ và học tập với tâm thế làm chủ tri thức để đóng góp cho sự phát triển của đất nước."
+            },
+            {
+                id: 17,
+                topic: "Tránh tự kiêu, tự mãn",
+                quote: "Bệnh tự kiêu, tự mãn là kẻ thù số một của tiến bộ. Người có bệnh ấy thường chỉ thấy công lao của mình mà không thấy khuyết điểm của mình.",
+                source: "Trích tác phẩm 'Sửa đổi lối làm việc' (1947)",
+                action: "Cuối ngày, hãy tự đánh giá lại một điểm mình làm chưa tốt và nghĩ cách cải thiện cho ngày mai thay vì đổ lỗi cho hoàn cảnh."
+            },
+            {
+                id: 18,
+                topic: "Lòng yêu nước",
+                quote: "Dân ta có một lòng nồng nàn yêu nước. Đó là một truyền thống quý báu của ta. Từ xưa đến nay, mỗi khi Tổ quốc bị xâm lăng, thì tinh thần ấy lại sôi nổi, nó kết thành một làn sóng vô cùng mạnh mẽ, to lớn...",
+                source: "Báo cáo Chính trị tại Đại hội đại biểu toàn quốc lần thứ II của Đảng (1951)",
+                action: "Yêu nước thời bình bắt đầu từ việc làm tốt nhất công việc hiện tại của bạn, tôn trọng pháp luật và lan tỏa những giá trị tích cực."
+            }
+        ];
+
+        // Trạng thái ứng dụng
+        let isFlipped = false;
+        let currentQuote = null;
+        let savedIds = [];
+        const STORAGE_KEY = 'bac_ho_saved_cards_v1';
+
+        // Khởi tạo khi trang tải xong
+        document.addEventListener('DOMContentLoaded', () => {
+            displayCurrentDate();
+            loadSavedCards();
+        });
+
+        // Hiển thị ngày tháng hiện tại bằng tiếng Việt trang trọng
+        function displayCurrentDate() {
+            const now = new Date();
+            const days = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+            const dayName = days[now.getDay()];
+            const day = String(now.getDate()).padStart(2, '0');
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const year = now.getFullYear();
+            document.getElementById('current-date-text').textContent = `${dayName}, ngày ${day}/${month}/${year}`;
+        }
+
+        // Tải danh sách thẻ đã lưu từ localStorage
+        function loadSavedCards() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                savedIds = raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                savedIds = [];
+            }
+            updateSavedBadge();
+        }
+
+        // Cập nhật số lượng thẻ đã lưu trên badge
+        function updateSavedBadge() {
+            const badge = document.getElementById('saved-count-badge');
+            badge.textContent = savedIds.length;
+        }
+
+        // Xử lý khi bấm trực tiếp vào thẻ
+        function handleCardClick() {
+            if (!isFlipped) {
+                drawTodayCard();
+            }
+        }
+
+        // Chọn ngẫu nhiên một lời dạy (tránh trùng lặp với thẻ hiện tại)
+        function getRandomQuote() {
+            if (quotesData.length <= 1) return quotesData[0];
+            let nextQuote;
+            do {
+                const randomIndex = Math.floor(Math.random() * quotesData.length);
+                nextQuote = quotesData[randomIndex];
+            } while (currentQuote && nextQuote.id === currentQuote.id);
+            return nextQuote;
+        }
+
+        // Điền nội dung vào mặt sau của thẻ
+        function renderCardContent(quoteObj) {
+            currentQuote = quoteObj;
+            document.getElementById('card-number').textContent = `Lá số #${String(quoteObj.id).padStart(2, '0')}`;
+            document.getElementById('card-topic').textContent = quoteObj.topic;
+            document.getElementById('card-quote').textContent = quoteObj.quote;
+            document.getElementById('card-source').textContent = `— ${quoteObj.source}`;
+            document.getElementById('card-action').textContent = quoteObj.action;
+            updateSaveButtonState();
+        }
+
+        // Lật mở thẻ hôm nay
+        function drawTodayCard() {
+            if (isFlipped) return;
+            const selected = getRandomQuote();
+            renderCardContent(selected);
+
+            const card = document.getElementById('tarot-card');
+            const stack1 = document.getElementById('deck-stack-1');
+            const stack2 = document.getElementById('deck-stack-2');
+            const cta = document.getElementById('draw-cta-container');
+
+            card.classList.add('is-flipped');
+            // Thu gọn các lá bài nền phía sau khi đã rút
+            stack1.style.opacity = '0';
+            stack2.style.opacity = '0';
+            cta.style.opacity = '0';
+            cta.style.pointerEvents = 'none';
+
+            isFlipped = true;
+            createCelebrationParticles();
+        }
+
+        // Rút một thẻ khác khi đang mở thẻ
+        function drawAnotherCard() {
+            const card = document.getElementById('tarot-card');
+            // Úp thẻ lại nhẹ nhàng rồi lật ra thẻ mới
+            card.classList.remove('is-flipped');
+            isFlipped = false;
+
+            setTimeout(() => {
+                const nextQuote = getRandomQuote();
+                renderCardContent(nextQuote);
+                card.classList.add('is-flipped');
+                isFlipped = true;
+                createCelebrationParticles();
+            }, 420);
+        }
+
+        // Quay lại trạng thái bộ bài úp ban đầu
+        function resetToDeck() {
+            if (!isFlipped) return;
+            const card = document.getElementById('tarot-card');
+            const stack1 = document.getElementById('deck-stack-1');
+            const stack2 = document.getElementById('deck-stack-2');
+            const cta = document.getElementById('draw-cta-container');
+
+            card.classList.remove('is-flipped');
+            stack1.style.opacity = '1';
+            stack2.style.opacity = '1';
+            cta.style.opacity = '1';
+            cta.style.pointerEvents = 'auto';
+            isFlipped = false;
+        }
+
+        // Hiệu ứng hạt ánh sáng vàng & cánh sen nở bung khi lật thẻ
+        function createCelebrationParticles() {
+            const cardRect = document.getElementById('tarot-card').getBoundingClientRect();
+            const centerX = cardRect.left + cardRect.width / 2;
+            const centerY = cardRect.top + cardRect.height / 2;
+
+            const symbols = ['✦', '❀', '✧', '❁'];
+            const colors = ['#C59B27', '#E5C158', '#9E2A2B', '#D97706'];
+
+            for (let i = 0; i < 24; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle select-none';
+                particle.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+                particle.style.color = colors[Math.floor(Math.random() * colors.length)];
+                particle.style.fontSize = `${Math.floor(Math.random() * 12) + 12}px`;
+                particle.style.left = `${centerX}px`;
+                particle.style.top = `${centerY}px`;
+
+                // Hướng bay tỏa tròn
+                const angle = (Math.PI * 2 * i) / 24 + (Math.random() - 0.5) * 0.4;
+                const distance = 110 + Math.random() * 140;
+                const tx = Math.cos(angle) * distance;
+                const ty = Math.sin(angle) * distance - 30;
+                const rot = (Math.random() - 0.5) * 360;
+
+                particle.style.setProperty('--tx', `${tx}px`);
+                particle.style.setProperty('--ty', `${ty}px`);
+                particle.style.setProperty('--rot', `${rot}deg`);
+                particle.style.animationDuration = `${0.9 + Math.random() * 0.6}s`;
+
+                document.body.appendChild(particle);
+                setTimeout(() => particle.remove(), 1600);
+            }
+        }
+
+        // Cập nhật giao diện nút "Lưu thẻ" tùy theo thẻ hiện tại đã lưu chưa
+        function updateSaveButtonState() {
+            if (!currentQuote) return;
+            const isSaved = savedIds.includes(currentQuote.id);
+            const btn = document.getElementById('btn-save-card');
+            const text = document.getElementById('save-btn-text');
+            const icon = document.getElementById('save-icon');
+
+            if (isSaved) {
+                btn.classList.remove('bg-vermilion', 'hover:bg-vermilionDark', 'text-paper');
+                btn.classList.add('bg-bronze', 'hover:bg-bronze/90', 'text-ink');
+                text.textContent = 'Đã lưu';
+                icon.setAttribute('fill', 'currentColor');
+            } else {
+                btn.classList.add('bg-vermilion', 'hover:bg-vermilionDark', 'text-paper');
+                btn.classList.remove('bg-bronze', 'hover:bg-bronze/90', 'text-ink');
+                text.textContent = 'Lưu thẻ';
+                icon.setAttribute('fill', 'none');
+            }
+        }
+
+        // Lưu hoặc bỏ lưu thẻ hiện tại vào localStorage
+        function toggleSaveCurrentCard() {
+            if (!currentQuote) return;
+            const index = savedIds.indexOf(currentQuote.id);
+            if (index === -1) {
+                savedIds.unshift(currentQuote.id);
+                showToast('Đã lưu lời dạy vào Sổ tay của bạn!');
+            } else {
+                savedIds.splice(index, 1);
+                showToast('Đã bỏ lưu khỏi Sổ tay.');
+            }
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(savedIds));
+            updateSavedBadge();
+            updateSaveButtonState();
+        }
+
+        // Sao chép lời dạy vào bộ nhớ tạm (sử dụng execCommand tương thích iframe)
+        function copyCurrentQuote() {
+            if (!currentQuote) return;
+            const fullText = `"${currentQuote.quote}"\n— Chủ tịch Hồ Chí Minh (${currentQuote.source})\n\nGợi ý hôm nay: ${currentQuote.action}`;
+            copyTextFallback(fullText);
+        }
+
+        function copyTextFallback(text) {
+            const textArea = document.createElement('textarea');
+            textArea.value = text;
+            textArea.style.position = 'fixed';
+            textArea.style.left = '-9999px';
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Đã sao chép lời dạy vào bộ nhớ tạm!');
+            } catch (err) {
+                showToast('Không thể sao chép, vui lòng thử lại.');
+            }
+            document.body.removeChild(textArea);
+        }
+
+        // Đóng / Mở ngăn kéo Sổ tay của tôi
+        function toggleNotebookModal(open) {
+            const modal = document.getElementById('notebook-modal');
+            const drawer = document.getElementById('notebook-drawer');
+
+            if (open) {
+                renderNotebookList();
+                modal.classList.remove('hidden');
+                // Kích hoạt animation trượt vào
+                requestAnimationFrame(() => {
+                    drawer.classList.remove('translate-x-full');
+                });
+            } else {
+                drawer.classList.add('translate-x-full');
+                setTimeout(() => {
+                    modal.classList.add('hidden');
+                }, 300);
+            }
+        }
+
+        // Render danh sách thẻ đã lưu trong Sổ tay
+        function renderNotebookList() {
+            const container = document.getElementById('saved-cards-list');
+            
+            if (savedIds.length === 0) {
+                container.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center p-6 text-inkLight">
+                        <div class="w-16 h-16 rounded-full bg-paperDark flex items-center justify-center mb-3 border border-bronze/30">
+                            <svg class="w-8 h-8 text-bronze" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path>
+                            </svg>
+                        </div>
+                        <p class="font-serif font-bold text-base text-ink mb-1">Sổ tay chưa có trang nào</p>
+                        <p class="text-xs leading-relaxed">Hãy rút một lá thẻ và bấm <strong>"Lưu thẻ"</strong> để lưu giữ những lời dạy tâm đắc của Bác tại đây.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = savedIds.map(id => {
+                const item = quotesData.find(q => q.id === id);
+                if (!item) return '';
+                return `
+                    <div class="bg-[#FCF9F2] rounded-xl p-4 border border-bronze/40 shadow-xs relative group transition-all hover:border-vermilion/50">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="px-2.5 py-0.5 rounded-full bg-vermilion/10 text-vermilion text-xs font-bold uppercase tracking-wide">${item.topic}</span>
+                            <div class="flex items-center gap-1">
+                                <button onclick="copySavedItem(${item.id})" class="p-1.5 rounded-lg hover:bg-paperDark text-inkLight hover:text-vermilion transition-colors" title="Sao chép">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                                    </svg>
+                                </button>
+                                <button onclick="removeSavedItem(${item.id})" class="p-1.5 rounded-lg hover:bg-red-50 text-inkLight hover:text-red-700 transition-colors" title="Xóa khỏi sổ tay">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <p class="font-serif font-bold text-sm sm:text-base text-ink leading-relaxed mb-2">“${item.quote}”</p>
+                        <p class="text-xs italic text-vermilion mb-2.5">— ${item.source}</p>
+                        <div class="text-xs bg-paperDark/70 p-2.5 rounded-lg text-inkLight border border-bronze/20">
+                            <strong class="text-ink">Gợi ý:</strong> ${item.action}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function copySavedItem(id) {
+            const item = quotesData.find(q => q.id === id);
+            if (!item) return;
+            const fullText = `"${item.quote}"\n— Chủ tịch Hồ Chí Minh (${item.source})`;
+            copyTextFallback(fullText);
+        }
+
+        function removeSavedItem(id) {
+            savedIds = savedIds.filter(itemId => itemId !== id);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(savedIds));
+            updateSavedBadge();
+            updateSaveButtonState();
+            renderNotebookList();
+            showToast('Đã xóa lời dạy khỏi Sổ tay.');
+        }
+
+        // Hiển thị thông báo Toast mượt mà
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast-container');
+            const msgEl = document.getElementById('toast-message');
+            msgEl.textContent = message;
+
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-4');
+            }, 2600);
+        }
+    </script>
+</body>
+</html>
